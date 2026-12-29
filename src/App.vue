@@ -7,6 +7,7 @@ import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
 import StackedChart from './components/StackedChart.vue'
 import FilterSelect from './components/FilterSelect.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
 import Sparkline from './components/Sparkline.vue'
 
 const th = ref(tahun[0])
@@ -73,6 +74,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
           :options="[{ value: -1, label: 'Semua' }, ...bulan.map((b, i) => ({ value: i, label: b }))]" />
         <FilterSelect v-model="kat" label="Kategori"
           :options="[{ value: '', label: 'Semua' }, ...perKategori.map(k => ({ value: k.nama, label: k.nama }))]" />
+        <ThemeToggle />
       </div>
     </header>
 
