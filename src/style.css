@@ -231,3 +231,10 @@ main{gap:10px;padding:12px;counter-reset:panel}
 .row{transition:background-color .15s,transform .15s}
 button.row:hover{transform:translateX(4px)}
 }
+
+/* 11 pos biaya: satu baris di layar lebar, selain itu tiap baris selalu penuh */
+.pos span{overflow-wrap:anywhere;hyphens:auto}
+@media (min-width:1500px){.pos{grid-template-columns:repeat(11,minmax(0,1fr))}.pos button{padding:10px}.pos strong{font-size:18px;white-space:nowrap}}
+@media (min-width:1100px) and (max-width:1499px){.pos{grid-template-columns:repeat(30,minmax(0,1fr))}.pos button{grid-column:span 5}.pos button:nth-child(n+7){grid-column:span 6}}
+@media (min-width:700px) and (max-width:1099px){.pos{grid-template-columns:repeat(12,minmax(0,1fr))}.pos button{grid-column:span 3}.pos button:nth-child(n+9){grid-column:span 4}}
+@media (max-width:699px){.pos{grid-template-columns:repeat(2,minmax(0,1fr))}.pos button:last-child{grid-column:span 2}}
