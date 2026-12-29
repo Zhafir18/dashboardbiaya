@@ -17,6 +17,8 @@ const peta = computed(() => props.rows.map(r => {
 }))
 const totalBulan = computed(() => bulan.map((_, i) => props.rows.reduce((a, r) => a + r.values[i], 0)))
 const total = computed(() => totalBulan.value.reduce((a, v) => a + v, 0))
+// dua rentang kepekatan, supaya angka di dalam sel tetap terbaca (kontras minimal 4,5:1)
+const pekat = l => (l > 0.65 ? 88 + (l - 0.65) * 34 : 6 + l * 76) + '%'
 const jt = v => Math.round(v / 1e6).toLocaleString('id-ID')
 </script>
 
@@ -44,7 +46,7 @@ const jt = v => Math.round(v / 1e6).toLocaleString('id-ID')
             <tr v-for="r in peta" :key="r.nama">
               <th scope="row">{{ r.nama }}</th>
               <td v-for="(v, i) in r.values" :key="i" :class="{ off: active >= 0 && active !== i, strong: r.level[i] > 0.65 }"
-                :style="{ '--p': 6 + r.level[i] * 84 + '%' }" :title="`${r.nama}, ${bulan[i]}: ${singkat(v)}`">{{ jt(v) }}</td>
+                :style="{ '--p': pekat(r.level[i]) }" :title="`${r.nama}, ${bulan[i]}: ${singkat(v)}`">{{ jt(v) }}</td>
               <td class="num">{{ singkat(r.total) }}</td>
             </tr>
           </tbody>

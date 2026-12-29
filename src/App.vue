@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { transaksi, tahun, bulan } from './data'
 import { singkat, penuh, persen } from './format'
+import BudgetList from './components/BudgetList.vue'
+import KpiIcon from './components/KpiIcon.vue'
 import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
@@ -28,7 +30,12 @@ const total = computed(() => sum(data.value))
 const lalu = computed(() => sum(transaksi.filter(r => cocok(r, { tahun: th.value - 1 }))))
 const selisih = computed(() => lalu.value ? (total.value / lalu.value - 1) * 100 : null)
 
-const perKategori = computed(() => kelompok(transaksi.filter(r => cocok(r, { kategori: '' })), 'kategori'))
+const perKategori = computed(() => {
+  const rows = transaksi.filter(r => cocok(r, { kategori: '' }))
+  return kelompok(rows, 'kategori').map(k => ({ ...k,
+    anggaran: rows.filter(r => r.kategori === k.nama).reduce((a, r) => a + r.anggaran, 0) }))
+})
+const anggaran = computed(() => data.value.reduce((a, r) => a + r.anggaran, 0))
 const dinas = computed(() => kelompok(
   transaksi.filter(r => cocok(r, { kategori: 'Perjalanan Dinas' })), 'akun'))
 const tren = computed(() => bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { bulan: i })))))
@@ -104,25 +111,29 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
 
     <section class="kpis">
       <article class="card kpi">
-        <h2>Total biaya</h2>
+        <h2>Total biaya <KpiIcon name="total" /></h2>
         <strong :title="penuh(total)"><span class="ledger">{{ singkat(total) }}</span></strong>
         <small v-if="selisih !== null"><b :class="selisih > 0 ? 'up' : 'down'">{{ selisih > 0 ? 'Naik' : 'Turun' }} {{ persen(Math.abs(selisih) / 100) }}</b> dibanding {{ th - 1 }}</small>
         <small v-else>Tidak ada data pembanding</small>
       </article>
       <article class="card kpi">
-        <h2>Rata-rata per bulan</h2>
+        <h2>Rata-rata per bulan <KpiIcon name="rata" /></h2>
         <strong>{{ singkat(total / (bln < 0 ? 12 : 1)) }}</strong>
         <small>{{ bln < 0 ? '12 bulan' : '1 bulan' }}</small>
       </article>
       <article class="card kpi">
-        <h2>Perjalanan dinas</h2>
+        <h2>Perjalanan dinas <KpiIcon name="dinas" /></h2>
         <strong>{{ dinasTersaring ? '—' : singkat(totalDinas) }}</strong>
         <small>{{ dinasTersaring ? 'Di luar filter kategori' : persen(total ? totalDinas / total : 0) + ' dari total' }}</small>
       </article>
       <article class="card kpi">
-        <h2>Akun terbesar</h2>
-        <strong class="text">{{ rincian[0]?.akun }}</strong>
-        <small>{{ singkat(rincian[0]?.nilai || 0) }}</small>
+        <h2>Realisasi anggaran <KpiIcon name="anggaran" /></h2>
+        <strong>{{ persen(anggaran ? total / anggaran : 0) }}</strong>
+        <span class="progress"><span :class="{ over: total > anggaran }" :style="{ width: Math.min(100, anggaran ? total / anggaran * 100 : 0) + '%' }" /></span>
+        <small>
+          <b :class="total > anggaran ? 'up' : 'down'">{{ total > anggaran ? 'Lebih' : 'Sisa' }} {{ singkat(Math.abs(anggaran - total)) }}</b>
+          dari {{ singkat(anggaran) }}
+        </small>
       </article>
     </section>
 
@@ -141,11 +152,13 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
 
     <div class="two">
       <section class="card">
-        <h2>Biaya per kategori <em>klik untuk menyaring</em></h2>
-        <BarList :items="perKategori" :selected="kat" clickable @pick="pilihKategori" />
+        <h2>Anggaran dan realisasi <em>klik untuk menyaring</em></h2>
+        <p class="note">Garis tegak = anggaran · merah = melebihi anggaran</p>
+        <BudgetList :items="perKategori" :selected="kat" @pick="pilihKategori" />
       </section>
       <section class="card">
         <h2>Perjalanan dinas per unit</h2>
+        <p class="note">Realisasi, diurutkan dari yang terbesar</p>
         <p v-if="dinasTersaring" class="empty">Tidak ditampilkan karena filter kategori: {{ kat }}.</p>
         <BarList v-else :items="dinas" />
       </section>

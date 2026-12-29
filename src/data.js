@@ -34,9 +34,12 @@ export const transaksi = []
 for (const th of tahun)
   bulan.forEach((_, bln) => {
     for (const [kategori, subs] of struktur)
-      for (const [akun, dasar] of subs) {
+      for (const [i, [akun, dasar]] of subs.entries()) {
         const musim = bln === 11 ? 1.25 : bln === 0 ? 0.8 : 1
         const nilai = Math.round(dasar * musim * (0.75 + acak() * 0.5) * (th === 2025 ? 0.92 : 1)) * 1e6
-        transaksi.push({ tahun: th, bulan: bln, kategori, akun, nilai })
+        // anggaran dummy: 90%–110% dari rata-rata akun
+        const porsi = 0.9 + (((i + kategori.length) * 7) % 5) * 0.05
+        const anggaran = Math.round(dasar * musim * porsi * (th === 2025 ? 0.92 : 1)) * 1e6
+        transaksi.push({ tahun: th, bulan: bln, kategori, akun, nilai, anggaran })
       }
   })
