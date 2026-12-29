@@ -23,7 +23,7 @@ const show = computed(() => hover.value ?? (props.active >= 0 ? props.active : n
 
 <template>
   <div class="legend inline">
-    <span><i style="background:var(--accent)" />{{ year }}</span>
+    <span><i style="background:var(--c1)" />{{ year }}</span>
     <span v-if="prev"><i style="background:var(--other)" />{{ year - 1 }}</span>
   </div>
   <div class="chart">
