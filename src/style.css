@@ -282,3 +282,10 @@ th,td{padding:6px 4px;font-size:12px}
 }
 .sub{display:none}
 @media (max-width:600px){.kolom-kategori,.kolom-porsi{display:none}.sub{display:block;color:var(--muted)}}
+
+.chip{display:grid;place-content:center;width:30px;height:30px;flex:none;border-radius:8px;font-style:normal;color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.ikon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kpi h2{align-items:center}
+.kpi .chip{color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent)}
+.pos button{align-items:flex-start;gap:6px}
+.pos .ikon{width:18px;height:18px}

@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { transaksi, bulan } from '../data'
 import { singkat, penuh, persen } from '../format'
+import PosIcon from './PosIcon.vue'
 import AnimNumber from './AnimNumber.vue'
 
 const props = defineProps({ kategori: String, tahun: Number, bulanAktif: Number })
@@ -34,6 +35,7 @@ onUnmounted(() => dialog.value?.close())
     @click.self="emit('close')">
     <div class="detail-body">
       <header>
+        <i class="chip"><PosIcon :name="kategori" /></i>
         <div>
           <h3>{{ kategori }}</h3>
           <p>{{ periode }} · {{ anak.length }} anak pos · data dummy</p>

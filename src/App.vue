@@ -7,6 +7,7 @@ import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
 import AnimNumber from './components/AnimNumber.vue'
 import { vReveal } from './motion'
+import PosIcon from './components/PosIcon.vue'
 import DetailModal from './components/DetailModal.vue'
 import MonthlyBreakdown from './components/MonthlyBreakdown.vue'
 import FilterSelect from './components/FilterSelect.vue'
@@ -110,26 +111,26 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
 
     <section class="kpis">
       <article class="card kpi a">
-        <h2>Total biaya</h2>
+        <h2>Total biaya <i class="chip"><PosIcon name="total" /></i></h2>
         <strong :title="penuh(total)"><AnimNumber :value="total" :format="singkat" /></strong>
         <small v-if="selisih !== null">{{ selisih > 0 ? '▲' : '▼' }} {{ persen(Math.abs(selisih) / 100) }} dari {{ th - 1 }}</small>
         <small v-else>Tidak ada data pembanding</small>
         <Sparkline :values="tren" />
       </article>
       <article class="card kpi b">
-        <h2>Rata-rata per bulan</h2>
+        <h2>Rata-rata per bulan <i class="chip"><PosIcon name="rata" /></i></h2>
         <strong><AnimNumber :value="total / (bln < 0 ? 12 : 1)" :format="singkat" /></strong>
         <small>{{ bln < 0 ? '12 bulan' : '1 bulan' }}</small>
         <Sparkline :values="tren" />
       </article>
       <article class="card kpi c">
-        <h2>Perjalanan dinas</h2>
+        <h2>Perjalanan dinas <i class="chip"><PosIcon name="Perjalanan Dinas" /></i></h2>
         <strong><template v-if="dinasTersaring">—</template><AnimNumber v-else :value="totalDinas" :format="singkat" /></strong>
         <small>{{ dinasTersaring ? 'Di luar filter kategori' : persen(total ? totalDinas / total : 0) + ' dari total' }}</small>
         <Sparkline v-if="!dinasTersaring" :values="trenDinas" />
       </article>
       <article class="card kpi d">
-        <h2>Akun terbesar</h2>
+        <h2>Akun terbesar <i class="chip"><PosIcon name="akun" /></i></h2>
         <strong class="text">{{ rincian[0]?.akun }}</strong>
         <small>{{ singkat(rincian[0]?.nilai || 0) }}</small>
       </article>
@@ -140,6 +141,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       <p class="geser">Geser ke samping untuk melihat semua pos →</p>
       <div class="pos">
         <button v-for="(k, i) in perKategori" :key="k.nama" type="button" :style="{ '--i': i }" @click="detail = k.nama">
+          <i class="chip"><PosIcon :name="k.nama" /></i>
           <span>{{ k.nama }}</span>
           <strong><AnimNumber :value="k.nilai" :format="singkat" /></strong>
           <small>Lihat rincian →</small>
