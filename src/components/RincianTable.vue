@@ -27,16 +27,16 @@ function urutkan(key) {
     <div class="scroll">
       <table>
         <thead><tr>
-          <th v-for="[key, label] in kolom" :key="key" :class="{ num: key === 'nilai' }"
+          <th v-for="[key, label] in kolom" :key="key" :class="[{ num: key === 'nilai' }, 'kolom-' + key]"
             :aria-sort="urut.key === key ? (urut.arah > 0 ? 'ascending' : 'descending') : 'none'">
             <button type="button" @click="urutkan(key)">{{ label }} {{ urut.key === key ? (urut.arah > 0 ? '▲' : '▼') : '' }}</button>
           </th>
         </tr></thead>
         <tbody>
           <tr v-for="r in hasil" :key="r.kategori + r.akun">
-            <td>{{ r.kategori }}</td><td>{{ r.akun }}</td>
+            <td class="kolom-kategori">{{ r.kategori }}</td><td>{{ r.akun }}<small class="sub">{{ r.kategori }}</small></td>
             <td class="num">{{ penuh(r.nilai) }}</td>
-            <td class="share"><span class="meter"><span :style="{ width: r.nilai / max * 100 + '%' }" /></span>{{ persen(total ? r.nilai / total : 0) }}</td>
+            <td class="share kolom-porsi"><span class="meter"><span :style="{ width: r.nilai / max * 100 + '%' }" /></span>{{ persen(total ? r.nilai / total : 0) }}</td>
           </tr>
         </tbody>
       </table>

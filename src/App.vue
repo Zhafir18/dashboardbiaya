@@ -137,6 +137,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
 
     <section v-reveal class="card">
       <h2>Pos biaya <em>klik untuk melihat anak pos dan per bulan</em></h2>
+      <p class="geser">Geser ke samping untuk melihat semua pos →</p>
       <div class="pos">
         <button v-for="(k, i) in perKategori" :key="k.nama" type="button" :style="{ '--i': i }" @click="detail = k.nama">
           <span>{{ k.nama }}</span>
