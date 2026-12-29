@@ -6,6 +6,7 @@ import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
 import StackedChart from './components/StackedChart.vue'
+import FilterSelect from './components/FilterSelect.vue'
 import Sparkline from './components/Sparkline.vue'
 
 const th = ref(tahun[0])
@@ -67,21 +68,11 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
         <p>Periode {{ periode }} · <span class="badge">Data dummy</span></p>
       </div>
       <div class="filters">
-        <label>Tahun
-          <select v-model.number="th"><option v-for="t in tahun" :key="t">{{ t }}</option></select>
-        </label>
-        <label>Bulan
-          <select v-model.number="bln">
-            <option :value="-1">Semua</option>
-            <option v-for="(b, i) in bulan" :key="b" :value="i">{{ b }}</option>
-          </select>
-        </label>
-        <label>Kategori
-          <select v-model="kat">
-            <option value="">Semua</option>
-            <option v-for="k in perKategori" :key="k.nama">{{ k.nama }}</option>
-          </select>
-        </label>
+        <FilterSelect v-model="th" label="Tahun" :options="tahun.map(t => ({ value: t, label: String(t) }))" />
+        <FilterSelect v-model="bln" label="Bulan"
+          :options="[{ value: -1, label: 'Semua' }, ...bulan.map((b, i) => ({ value: i, label: b }))]" />
+        <FilterSelect v-model="kat" label="Kategori"
+          :options="[{ value: '', label: 'Semua' }, ...perKategori.map(k => ({ value: k.nama, label: k.nama }))]" />
       </div>
     </header>
 
