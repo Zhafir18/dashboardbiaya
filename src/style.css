@@ -197,3 +197,37 @@ main{gap:10px;padding:12px;counter-reset:panel}
 .rinci .on{background:var(--raised);font-weight:700}
 .rinci tfoot th,.rinci tfoot td{font-weight:700;border-bottom:0}
 @media (max-width:480px){.bulanan small:first-child{display:none}.anak li{grid-template-columns:minmax(0,1fr) 80px 48px}.anak .meter{display:none}.pos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* animasi: sekali saat muncul, tidak berulang */
+@media (prefers-reduced-motion:no-preference){
+@keyframes naik{from{opacity:0;transform:translateY(14px)}}
+@keyframes lebar{from{transform:scaleX(0)}}
+@keyframes tinggi{from{transform:scaleY(0)}}
+@keyframes buka{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px -8px -8px -8px)}}
+@keyframes putar{from{opacity:0;transform:rotate(-120deg) scale(.8)}}
+@keyframes muncul{from{opacity:0;transform:scale(.6)}}
+@keyframes zoom{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.hero,.kpi{animation:naik .5s backwards}
+.kpi.b{animation-delay:.07s}.kpi.c{animation-delay:.14s}.kpi.d{animation-delay:.21s}
+.spark{animation:buka 1.1s .3s backwards}
+[data-reveal=tunggu]{opacity:0}
+[data-reveal=tunggu] *{animation:none!important}
+[data-reveal=masuk]{animation:naik .5s backwards}
+.pos button{animation:naik .4s calc(var(--i)*45ms) backwards;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pos button:hover{transform:translateY(-4px);box-shadow:0 8px 20px -10px var(--accent)}
+.pos button:active{transform:scale(.97)}
+.plotwrap svg,.flow svg{animation:buka 1.2s .15s backwards}
+.ring svg{animation:putar .9s .1s backwards}
+.bar,.meter span,.share-bar{transform-origin:left;animation:lebar .8s .15s backwards}
+.heat tbody td:not(.num){animation:muncul .35s backwards}
+.heat td:nth-of-type(2){animation-delay:.03s}.heat td:nth-of-type(3){animation-delay:.06s}.heat td:nth-of-type(4){animation-delay:.09s}
+.heat td:nth-of-type(5){animation-delay:.12s}.heat td:nth-of-type(6){animation-delay:.15s}.heat td:nth-of-type(7){animation-delay:.18s}
+.heat td:nth-of-type(8){animation-delay:.21s}.heat td:nth-of-type(9){animation-delay:.24s}.heat td:nth-of-type(10){animation-delay:.27s}
+.heat td:nth-of-type(11){animation-delay:.3s}.heat td:nth-of-type(12){animation-delay:.33s}
+.detail[open]{animation:zoom .28s backwards}
+.detail[open]::backdrop{animation:pudar .28s backwards}
+@keyframes pudar{from{opacity:0}}
+.bulanan i{transform-origin:bottom;animation:tinggi .6s calc(var(--i)*35ms) backwards}
+.row{transition:background-color .15s,transform .15s}
+button.row:hover{transform:translateX(4px)}
+}

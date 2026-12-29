@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { transaksi, bulan } from '../data'
 import { singkat, penuh, persen } from '../format'
+import AnimNumber from './AnimNumber.vue'
 
 const props = defineProps({ kategori: String, tahun: Number, bulanAktif: Number })
 const emit = defineEmits(['close'])
@@ -37,7 +38,7 @@ onUnmounted(() => dialog.value?.close())
           <h3>{{ kategori }}</h3>
           <p>{{ periode }} · {{ anak.length }} anak pos · data dummy</p>
         </div>
-        <strong :title="penuh(total)">{{ singkat(total) }}</strong>
+        <strong :title="penuh(total)"><AnimNumber :value="total" :format="singkat" /></strong>
         <button type="button" class="tutup" aria-label="Tutup" @click="emit('close')">✕</button>
       </header>
 
@@ -45,7 +46,7 @@ onUnmounted(() => dialog.value?.close())
       <div class="bulanan">
         <div v-for="(v, i) in perBulan" :key="i" :class="{ dim: bulanAktif >= 0 && bulanAktif !== i }">
           <small>{{ jt(v) }}</small>
-          <span><i :style="{ height: (v / maxBulan * 100) + '%' }" /></span>
+          <span><i :style="{ height: (v / maxBulan * 100) + '%', '--i': i }" /></span>
           <small>{{ bulan[i] }}</small>
         </div>
       </div>

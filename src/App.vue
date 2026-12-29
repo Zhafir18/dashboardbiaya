@@ -5,6 +5,8 @@ import { singkat, penuh, persen } from './format'
 import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
+import AnimNumber from './components/AnimNumber.vue'
+import { vReveal } from './motion'
 import DetailModal from './components/DetailModal.vue'
 import MonthlyBreakdown from './components/MonthlyBreakdown.vue'
 import FilterSelect from './components/FilterSelect.vue'
@@ -109,20 +111,20 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
     <section class="kpis">
       <article class="card kpi a">
         <h2>Total biaya</h2>
-        <strong :title="penuh(total)">{{ singkat(total) }}</strong>
+        <strong :title="penuh(total)"><AnimNumber :value="total" :format="singkat" /></strong>
         <small v-if="selisih !== null">{{ selisih > 0 ? '▲' : '▼' }} {{ persen(Math.abs(selisih) / 100) }} dari {{ th - 1 }}</small>
         <small v-else>Tidak ada data pembanding</small>
         <Sparkline :values="tren" />
       </article>
       <article class="card kpi b">
         <h2>Rata-rata per bulan</h2>
-        <strong>{{ singkat(total / (bln < 0 ? 12 : 1)) }}</strong>
+        <strong><AnimNumber :value="total / (bln < 0 ? 12 : 1)" :format="singkat" /></strong>
         <small>{{ bln < 0 ? '12 bulan' : '1 bulan' }}</small>
         <Sparkline :values="tren" />
       </article>
       <article class="card kpi c">
         <h2>Perjalanan dinas</h2>
-        <strong>{{ dinasTersaring ? '—' : singkat(totalDinas) }}</strong>
+        <strong><template v-if="dinasTersaring">—</template><AnimNumber v-else :value="totalDinas" :format="singkat" /></strong>
         <small>{{ dinasTersaring ? 'Di luar filter kategori' : persen(total ? totalDinas / total : 0) + ' dari total' }}</small>
         <Sparkline v-if="!dinasTersaring" :values="trenDinas" />
       </article>
@@ -133,43 +135,43 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </article>
     </section>
 
-    <section class="card">
+    <section v-reveal class="card">
       <h2>Pos biaya <em>klik untuk melihat anak pos dan per bulan</em></h2>
       <div class="pos">
-        <button v-for="k in perKategori" :key="k.nama" type="button" @click="detail = k.nama">
+        <button v-for="(k, i) in perKategori" :key="k.nama" type="button" :style="{ '--i': i }" @click="detail = k.nama">
           <span>{{ k.nama }}</span>
-          <strong>{{ singkat(k.nilai) }}</strong>
+          <strong><AnimNumber :value="k.nilai" :format="singkat" /></strong>
           <small>Lihat rincian →</small>
         </button>
       </div>
     </section>
 
     <div class="two wide">
-      <section class="card">
+      <section v-reveal class="card">
         <h2>Tren bulanan <em>klik bulan untuk menyaring</em></h2>
         <AreaChart :now="tren" :prev="trenLalu" :year="th" :active="bln" @pick="pilihBulan" />
       </section>
-      <section class="card">
+      <section v-reveal class="card">
         <h2>Komposisi biaya <em v-if="kat">per akun · {{ kat }}</em></h2>
         <DonutChart :items="komposisi" />
       </section>
     </div>
 
-    <MonthlyBreakdown :openable="!kat" :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" @open="n => (detail = n)" />
+    <MonthlyBreakdown v-reveal :openable="!kat" :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" @open="n => (detail = n)" />
 
     <div class="two">
-      <section class="card">
+      <section v-reveal class="card">
         <h2>Biaya per kategori <em>klik untuk rincian</em></h2>
         <BarList :items="perKategori" :selected="kat" clickable @pick="n => (detail = n)" />
       </section>
-      <section class="card">
+      <section v-reveal class="card">
         <h2>Perjalanan dinas per unit</h2>
         <p v-if="dinasTersaring" class="empty">Tidak ditampilkan karena filter kategori: {{ kat }}.</p>
         <BarList v-else :items="dinas" />
       </section>
     </div>
 
-    <RincianTable :rows="rincian" :total="total" />
+    <RincianTable v-reveal :rows="rincian" :total="total" />
     <DetailModal v-if="detail" :kategori="detail" :tahun="th" :bulan-aktif="bln" @close="detail = ''" />
   </main>
 </template>
