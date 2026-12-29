@@ -5,7 +5,7 @@ import { singkat, penuh, persen } from './format'
 import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
-import StackedChart from './components/StackedChart.vue'
+import MonthlyBreakdown from './components/MonthlyBreakdown.vue'
 import FilterSelect from './components/FilterSelect.vue'
 import RincianTable from './components/RincianTable.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
@@ -73,6 +73,13 @@ const cekGulir = () => (menempel.value = slot.value.getBoundingClientRect().bott
 onMounted(() => addEventListener('scroll', cekGulir, { passive: true }))
 onUnmounted(() => removeEventListener('scroll', cekGulir))
 
+const baris = computed(() => {
+  const key = kat.value ? 'akun' : 'kategori'
+  const semua = transaksi.filter(r => r.tahun === th.value && (!kat.value || r.kategori === kat.value))
+  return kelompok(semua, key).map(({ nama }) => ({ nama,
+    values: bulan.map((_, i) => sum(semua.filter(r => r.bulan === i && r[key] === nama))) }))
+})
+
 const periode = computed(() => (bln.value < 0 ? 'Jan–Des ' : bulan[bln.value] + ' ') + th.value)
 const pilihKategori = n => (kat.value = kat.value === n ? '' : n)
 const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
@@ -136,10 +143,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </section>
     </div>
 
-    <section class="card">
-      <h2>Susunan biaya per bulan</h2>
-      <StackedChart :series="tumpuk" :active="bln" @pick="pilihBulan" />
-    </section>
+    <MonthlyBreakdown :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" />
 
     <div class="two">
       <section class="card">

@@ -111,3 +111,27 @@ body,.card{transition:background-color .3s,color .3s}
 input[type=search]{font:inherit;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:12px;padding:8px 14px;width:min(280px,100%)}
 th button{font-weight:600;white-space:nowrap}
 .row.dim .bar{opacity:.3}
+:root{--accent:#1d4ed8;--raised:#eef2f8}
+:root[data-theme=dark]{--accent:#6ea8fe;--raised:#212a40}
+.card-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-head h2{margin:0}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--raised)}
+.seg button{padding:5px 12px;border-radius:9px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:linear-gradient(120deg,#2a55c4,#0f8f9e);color:#fff;font-weight:600}
+.note{font-size:12px;color:var(--muted);margin-bottom:12px}
+.hscroll{overflow-x:auto}
+.heat{width:100%;min-width:880px;border-collapse:separate;border-spacing:2px;font-size:12px;font-variant-numeric:tabular-nums}
+.heat th,.heat td{padding:8px 4px;text-align:center;border:0;position:static}
+.heat thead th{background:none;color:var(--muted);font-weight:400}
+.heat thead th.on{color:var(--ink);font-weight:700}
+.heat tbody th,.heat tfoot th{position:sticky;left:0;background:var(--surface);text-align:left;font-weight:400;white-space:nowrap;padding-right:12px;z-index:1}
+.heat tbody td:not(.num){border-radius:6px;background:color-mix(in srgb,var(--accent) var(--p),var(--surface))}
+.heat tbody td.strong{color:var(--surface)}
+.heat td.off{opacity:.3}
+.heat .num{text-align:right;padding-left:12px;white-space:nowrap}
+.heat tfoot th,.heat tfoot td{border-top:1px solid var(--muted);font-weight:700}
+.share-rows{list-style:none;display:grid;gap:4px}
+.share-rows button{display:grid;grid-template-columns:32px minmax(0,1fr) 80px;gap:12px;align-items:center;width:100%;text-align:left;padding:2px 0}
+.share-rows button.off{opacity:.3}
+.share-bar{display:flex;gap:2px;height:16px;border-radius:99px;overflow:hidden}
+.share-bar span{flex-basis:0}
