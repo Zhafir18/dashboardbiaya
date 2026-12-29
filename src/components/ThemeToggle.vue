@@ -25,8 +25,7 @@ function toggle() {
 </template>
 
 <style scoped>
-.theme { width: 48px; align-self: stretch; min-height: 48px; display: grid; place-content: center; border-radius: 14px;
-  color: #fff; background: #ffffff1f; border: 1px solid #ffffff45; transition: background .2s }
-.theme:hover { background: #ffffff38 }
-svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.theme { width: 36px; height: 36px; display: grid; place-content: center; border-radius: 8px; background: var(--surface); border: 1px solid var(--line) }
+.theme:hover { background: var(--raised) }
+svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
 </style>

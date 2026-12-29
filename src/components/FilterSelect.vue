@@ -45,21 +45,19 @@ const blur = e => { if (!root.value.contains(e.relatedTarget)) open.value = fals
 
 <style scoped>
 .fs { position: relative }
-.trigger { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; text-align: left;
-  min-width: 120px; max-width: 280px; padding: 7px 14px; border-radius: 14px; color: #fff;
-  background: #ffffff1f; border: 1px solid #ffffff45; backdrop-filter: blur(8px); transition: background .2s }
-.trigger:hover, .trigger.open { background: #ffffff38 }
-.trigger small { grid-column: 1; font-size: 11px; color: #dbe4ff }
-.trigger span { grid-column: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.trigger svg { grid-column: 2; grid-row: 1 / 3; width: 12px; fill: none; stroke: #fff; stroke-width: 2; transition: transform .2s }
-.trigger.open svg { transform: rotate(180deg) }
-ul { position: absolute; top: calc(100% + 8px); right: 0; min-width: 100%; width: max-content; max-height: 320px; overflow: auto;
-  list-style: none; padding: 6px; border-radius: 14px; background: var(--surface); color: var(--ink);
-  box-shadow: 0 16px 40px -12px #14225c80; z-index: 10 }
-li button { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 9px; white-space: nowrap }
-li button:hover, li button:focus-visible { background: #2a55c41f; outline: none }
-li button[aria-selected=true] { background: linear-gradient(120deg, #2a55c4, #0f8f9e); color: #fff; font-weight: 600 }
-.pop-enter-active, .pop-leave-active { transition: opacity .15s, transform .15s }
-.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(-6px) }
+.trigger { display: flex; align-items: center; gap: 8px; height: 36px; max-width: 320px; padding: 0 12px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--line); transition: background-color .15s }
+.trigger:hover, .trigger.open { background: var(--raised) }
+.trigger small { color: var(--muted) }
+.trigger span { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.trigger svg { width: 10px; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8 }
+ul { position: absolute; top: calc(100% + 4px); right: 0; min-width: 100%; width: max-content; max-height: 320px; overflow: auto;
+  list-style: none; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px #0000001f; z-index: 10 }
+li button { display: block; width: 100%; text-align: left; padding: 8px 12px; border-radius: 8px; white-space: nowrap }
+li button:hover, li button:focus-visible { background: var(--raised) }
+li button[aria-selected=true] { background: var(--raised); color: var(--accent); font-weight: 600 }
+.pop-enter-active, .pop-leave-active { transition: opacity .18s, transform .18s }
+.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(-4px) }
 @media (max-width: 860px) { ul { left: 0; right: auto; max-width: calc(100vw - 48px) } li button { white-space: normal } }
 </style>

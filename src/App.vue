@@ -5,11 +5,10 @@ import { singkat, penuh, persen } from './format'
 import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
-import StackedChart from './components/StackedChart.vue'
+import MonthlyBreakdown from './components/MonthlyBreakdown.vue'
 import FilterSelect from './components/FilterSelect.vue'
 import RincianTable from './components/RincianTable.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
-import Sparkline from './components/Sparkline.vue'
 
 const th = ref(tahun[0])
 const bln = ref(-1)          // -1 = semua bulan
@@ -59,8 +58,6 @@ const tumpuk = computed(() => grup.value.map(g => ({ ...g,
   values: bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { bulan: i }) && g.cocok(r)))) })))
 const trenLalu = computed(() => tahun.includes(th.value - 1)
   ? bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { tahun: th.value - 1, bulan: i })))) : null)
-const trenDinas = computed(() => bulan.map((_, i) =>
-  sum(transaksi.filter(r => cocok(r, { bulan: i, kategori: 'Perjalanan Dinas' })))))
 const totalDinas = computed(() => sum(data.value.filter(r => r.kategori === 'Perjalanan Dinas')))
 
 const dinasTersaring = computed(() => kat.value && kat.value !== 'Perjalanan Dinas')
@@ -72,6 +69,13 @@ const slot = ref(null)
 const cekGulir = () => (menempel.value = slot.value.getBoundingClientRect().bottom < 0)
 onMounted(() => addEventListener('scroll', cekGulir, { passive: true }))
 onUnmounted(() => removeEventListener('scroll', cekGulir))
+
+const baris = computed(() => {
+  const key = kat.value ? 'akun' : 'kategori'
+  const semua = transaksi.filter(r => r.tahun === th.value && (!kat.value || r.kategori === kat.value))
+  return kelompok(semua, key).map(({ nama }) => ({ nama,
+    values: bulan.map((_, i) => sum(semua.filter(r => r.bulan === i && r[key] === nama))) }))
+})
 
 const periode = computed(() => (bln.value < 0 ? 'Jan–Des ' : bulan[bln.value] + ' ') + th.value)
 const pilihKategori = n => (kat.value = kat.value === n ? '' : n)
@@ -87,7 +91,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </div>
       <div ref="slot" class="slot">
       <div class="filters" :class="{ stuck: menempel }">
-        <button v-if="berubah" type="button" class="reset" @click="reset">↺ Reset</button>
+        <button v-if="berubah" type="button" class="reset" @click="reset">Reset</button>
         <FilterSelect v-model="th" label="Tahun" :options="tahun.map(t => ({ value: t, label: String(t) }))" />
         <FilterSelect v-model="bln" label="Bulan"
           :options="[{ value: -1, label: 'Semua' }, ...bulan.map((b, i) => ({ value: i, label: b }))]" />
@@ -99,26 +103,23 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
     </header>
 
     <section class="kpis">
-      <article class="card kpi a">
+      <article class="card kpi">
         <h2>Total biaya</h2>
-        <strong :title="penuh(total)">{{ singkat(total) }}</strong>
-        <small v-if="selisih !== null">{{ selisih > 0 ? '▲' : '▼' }} {{ persen(Math.abs(selisih) / 100) }} dari {{ th - 1 }}</small>
+        <strong :title="penuh(total)"><span class="ledger">{{ singkat(total) }}</span></strong>
+        <small v-if="selisih !== null"><b :class="selisih > 0 ? 'up' : 'down'">{{ selisih > 0 ? 'Naik' : 'Turun' }} {{ persen(Math.abs(selisih) / 100) }}</b> dibanding {{ th - 1 }}</small>
         <small v-else>Tidak ada data pembanding</small>
-        <Sparkline :values="tren" />
       </article>
-      <article class="card kpi b">
+      <article class="card kpi">
         <h2>Rata-rata per bulan</h2>
         <strong>{{ singkat(total / (bln < 0 ? 12 : 1)) }}</strong>
         <small>{{ bln < 0 ? '12 bulan' : '1 bulan' }}</small>
-        <Sparkline :values="tren" />
       </article>
-      <article class="card kpi c">
+      <article class="card kpi">
         <h2>Perjalanan dinas</h2>
         <strong>{{ dinasTersaring ? '—' : singkat(totalDinas) }}</strong>
         <small>{{ dinasTersaring ? 'Di luar filter kategori' : persen(total ? totalDinas / total : 0) + ' dari total' }}</small>
-        <Sparkline v-if="!dinasTersaring" :values="trenDinas" />
       </article>
-      <article class="card kpi d">
+      <article class="card kpi">
         <h2>Akun terbesar</h2>
         <strong class="text">{{ rincian[0]?.akun }}</strong>
         <small>{{ singkat(rincian[0]?.nilai || 0) }}</small>
@@ -136,10 +137,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </section>
     </div>
 
-    <section class="card">
-      <h2>Susunan biaya per bulan</h2>
-      <StackedChart :series="tumpuk" :active="bln" @pick="pilihBulan" />
-    </section>
+    <MonthlyBreakdown :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" />
 
     <div class="two">
       <section class="card">
