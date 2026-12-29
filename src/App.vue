@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { transaksi, tahun, bulan } from './data'
 import { singkat, penuh, persen } from './format'
 import BarList from './components/BarList.vue'
@@ -7,6 +7,7 @@ import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
 import StackedChart from './components/StackedChart.vue'
 import FilterSelect from './components/FilterSelect.vue'
+import RincianTable from './components/RincianTable.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
 import Sparkline from './components/Sparkline.vue'
 
@@ -43,18 +44,34 @@ const rincian = computed(() => {
   return [...m.values()].sort((a, b) => b.nilai - a.nilai)
 })
 
-// warna melekat pada kategori (4 terbesar dari seluruh data), tidak berubah saat difilter
-const utama = kelompok(transaksi, 'kategori').slice(0, 4).map(k => k.nama)
-const grup = [...utama.map((nama, i) => ({ nama, warna: `var(--c${i + 1})`, cocok: k => k === nama })),
-  { nama: 'Lainnya', warna: 'var(--other)', cocok: k => !utama.includes(k) }]
-const komposisi = computed(() => grup.map(g => ({ ...g, nilai: sum(data.value.filter(r => g.cocok(r.kategori))) })))
-const tumpuk = computed(() => grup.map(g => ({ ...g,
-  values: bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { bulan: i }) && g.cocok(r.kategori)))) })))
+// Tanpa filter kategori: 4 kategori terbesar. Dengan filter: 4 akun terbesar di kategori itu.
+// Urutan diambil dari seluruh data, jadi warna tidak berubah saat tahun/bulan difilter.
+const grup = computed(() => {
+  const key = kat.value ? 'akun' : 'kategori'
+  const semua = kelompok(transaksi.filter(r => !kat.value || r.kategori === kat.value), key).map(k => k.nama)
+  const utama = semua.slice(0, 4)
+  const hasil = utama.map((nama, i) => ({ nama, warna: `var(--c${i + 1})`, cocok: r => r[key] === nama }))
+  if (semua.length > 4) hasil.push({ nama: 'Lainnya', warna: 'var(--other)', cocok: r => !utama.includes(r[key]) })
+  return hasil
+})
+const komposisi = computed(() => grup.value.map(g => ({ ...g, nilai: sum(data.value.filter(g.cocok)) })))
+const tumpuk = computed(() => grup.value.map(g => ({ ...g,
+  values: bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { bulan: i }) && g.cocok(r)))) })))
 const trenLalu = computed(() => tahun.includes(th.value - 1)
   ? bulan.map((_, i) => sum(transaksi.filter(r => cocok(r, { tahun: th.value - 1, bulan: i })))) : null)
 const trenDinas = computed(() => bulan.map((_, i) =>
   sum(transaksi.filter(r => cocok(r, { bulan: i, kategori: 'Perjalanan Dinas' })))))
 const totalDinas = computed(() => sum(data.value.filter(r => r.kategori === 'Perjalanan Dinas')))
+
+const dinasTersaring = computed(() => kat.value && kat.value !== 'Perjalanan Dinas')
+const berubah = computed(() => th.value !== tahun[0] || bln.value !== -1 || kat.value !== '')
+function reset() { th.value = tahun[0]; bln.value = -1; kat.value = '' }
+
+const menempel = ref(false)
+const slot = ref(null)
+const cekGulir = () => (menempel.value = slot.value.getBoundingClientRect().bottom < 0)
+onMounted(() => addEventListener('scroll', cekGulir, { passive: true }))
+onUnmounted(() => removeEventListener('scroll', cekGulir))
 
 const periode = computed(() => (bln.value < 0 ? 'Jan–Des ' : bulan[bln.value] + ' ') + th.value)
 const pilihKategori = n => (kat.value = kat.value === n ? '' : n)
@@ -68,13 +85,16 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
         <h1>Dashboard Biaya Operasional</h1>
         <p>Periode {{ periode }} · <span class="badge">Data dummy</span></p>
       </div>
-      <div class="filters">
+      <div ref="slot" class="slot">
+      <div class="filters" :class="{ stuck: menempel }">
+        <button v-if="berubah" type="button" class="reset" @click="reset">↺ Reset</button>
         <FilterSelect v-model="th" label="Tahun" :options="tahun.map(t => ({ value: t, label: String(t) }))" />
         <FilterSelect v-model="bln" label="Bulan"
           :options="[{ value: -1, label: 'Semua' }, ...bulan.map((b, i) => ({ value: i, label: b }))]" />
         <FilterSelect v-model="kat" label="Kategori"
           :options="[{ value: '', label: 'Semua' }, ...perKategori.map(k => ({ value: k.nama, label: k.nama }))]" />
         <ThemeToggle />
+      </div>
       </div>
     </header>
 
@@ -94,9 +114,9 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </article>
       <article class="card kpi c">
         <h2>Perjalanan dinas</h2>
-        <strong>{{ singkat(totalDinas) }}</strong>
-        <small>{{ persen(total ? totalDinas / total : 0) }} dari total</small>
-        <Sparkline :values="trenDinas" />
+        <strong>{{ dinasTersaring ? '—' : singkat(totalDinas) }}</strong>
+        <small>{{ dinasTersaring ? 'Di luar filter kategori' : persen(total ? totalDinas / total : 0) + ' dari total' }}</small>
+        <Sparkline v-if="!dinasTersaring" :values="trenDinas" />
       </article>
       <article class="card kpi d">
         <h2>Akun terbesar</h2>
@@ -111,7 +131,7 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
         <AreaChart :now="tren" :prev="trenLalu" :year="th" :active="bln" @pick="pilihBulan" />
       </section>
       <section class="card">
-        <h2>Komposisi biaya</h2>
+        <h2>Komposisi biaya <em v-if="kat">per akun · {{ kat }}</em></h2>
         <DonutChart :items="komposisi" />
       </section>
     </div>
@@ -128,24 +148,11 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </section>
       <section class="card">
         <h2>Perjalanan dinas per unit</h2>
-        <BarList :items="dinas" />
+        <p v-if="dinasTersaring" class="empty">Tidak ditampilkan karena filter kategori: {{ kat }}.</p>
+        <BarList v-else :items="dinas" />
       </section>
     </div>
 
-    <section class="card">
-      <h2>Rincian per akun <em>{{ rincian.length }} akun</em></h2>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Kategori</th><th>Akun</th><th class="num">Nilai</th><th>Porsi</th></tr></thead>
-          <tbody>
-            <tr v-for="r in rincian" :key="r.kategori + r.akun">
-              <td>{{ r.kategori }}</td><td>{{ r.akun }}</td>
-              <td class="num">{{ penuh(r.nilai) }}</td>
-              <td class="share"><span class="meter"><span :style="{ width: r.nilai / rincian[0].nilai * 100 + '%' }" /></span>{{ persen(r.nilai / total) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <RincianTable :rows="rincian" :total="total" />
   </main>
 </template>

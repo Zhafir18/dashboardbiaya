@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { bulan } from '../data'
-import { singkat } from '../format'
+import { singkat, curve } from '../format'
 const props = defineProps({ now: Array, prev: Array, year: Number, active: Number })
 defineEmits(['pick'])
 const hover = ref(null)
@@ -13,7 +13,10 @@ const top = computed(() => {
 })
 const x = i => (i + 0.5) * (W / 12)
 const y = v => H - (v / top.value) * (H - 8)
-const line = a => a.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('')
+const line = a => {
+  const pts = a.map((v, i) => [x(i), y(v)])
+  return `M${pts[0]}${curve(pts)}`
+}
 const area = computed(() => `${line(props.now)}L${x(11)},${H}L${x(0)},${H}Z`)
 const show = computed(() => hover.value ?? (props.active >= 0 ? props.active : null))
 </script>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { bulan } from '../data'
-import { singkat } from '../format'
+import { singkat, curve } from '../format'
 const props = defineProps({ series: Array, active: Number })
 defineEmits(['pick'])
 const hover = ref(null)
@@ -10,11 +10,6 @@ const totals = computed(() => bulan.map((_, i) => props.series.reduce((a, s) => 
 const max = computed(() => Math.max(1, ...totals.value) * 1.05)
 const x = i => (i + 0.5) * (W / 12)
 const y = v => H - (v / max.value) * H
-// lengkungan halus yang tidak melewati titik datanya
-const curve = pts => pts.slice(1).map(([px, py], i) => {
-  const [ax, ay] = pts[i], mx = (ax + px) / 2
-  return `C${mx},${ay} ${mx},${py} ${px},${py}`
-}).join('')
 const layers = computed(() => {
   let base = bulan.map(() => 0)
   return props.series.map(s => {
