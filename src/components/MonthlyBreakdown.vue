@@ -4,8 +4,8 @@ import { bulan } from '../data'
 import { singkat, persen } from '../format'
 import StackedChart from './StackedChart.vue'
 
-const props = defineProps({ rows: Array, series: Array, active: Number })
-defineEmits(['pick'])
+const props = defineProps({ rows: Array, series: Array, active: Number, openable: Boolean })
+defineEmits(['pick', 'open'])
 const tampilan = ref('peta')
 const pilihan = [['peta', 'Peta panas'], ['porsi', 'Porsi per bulan'], ['area', 'Area']]
 
@@ -44,7 +44,10 @@ const jt = v => Math.round(v / 1e6).toLocaleString('id-ID')
           </tr></thead>
           <tbody>
             <tr v-for="r in peta" :key="r.nama">
-              <th scope="row">{{ r.nama }}</th>
+              <th scope="row">
+                <button v-if="openable" type="button" class="link" @click="$emit('open', r.nama)">{{ r.nama }} ›</button>
+                <template v-else>{{ r.nama }}</template>
+              </th>
               <td v-for="(v, i) in r.values" :key="i" :class="{ off: active >= 0 && active !== i, strong: r.level[i] > 0.65 }"
                 :style="{ '--p': pekat(r.level[i]) }" :title="`${r.nama}, ${bulan[i]}: ${singkat(v)}`">{{ jt(v) }}</td>
               <td class="num">{{ singkat(r.total) }}</td>

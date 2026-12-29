@@ -1,9 +1,9 @@
 <script setup>
 import { ref, watchEffect } from 'vue'
-const KEY = 'tema'
+const KEY = 'tema-cc'
 let saved
 try { saved = localStorage.getItem(KEY) } catch {}
-const dark = ref(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
+const dark = ref(saved ? saved === 'dark' : true)
 watchEffect(() => (document.documentElement.dataset.theme = dark.value ? 'dark' : 'light'))
 function toggle() {
   dark.value = !dark.value

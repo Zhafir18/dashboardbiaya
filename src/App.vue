@@ -5,6 +5,7 @@ import { singkat, penuh, persen } from './format'
 import BarList from './components/BarList.vue'
 import AreaChart from './components/AreaChart.vue'
 import DonutChart from './components/DonutChart.vue'
+import DetailModal from './components/DetailModal.vue'
 import MonthlyBreakdown from './components/MonthlyBreakdown.vue'
 import FilterSelect from './components/FilterSelect.vue'
 import RincianTable from './components/RincianTable.vue'
@@ -80,8 +81,8 @@ const baris = computed(() => {
     values: bulan.map((_, i) => sum(semua.filter(r => r.bulan === i && r[key] === nama))) }))
 })
 
+const detail = ref('')     // kategori yang sedang dibuka
 const periode = computed(() => (bln.value < 0 ? 'Jan–Des ' : bulan[bln.value] + ' ') + th.value)
-const pilihKategori = n => (kat.value = kat.value === n ? '' : n)
 const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
 </script>
 
@@ -132,6 +133,17 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </article>
     </section>
 
+    <section class="card">
+      <h2>Pos biaya <em>klik untuk melihat anak pos dan per bulan</em></h2>
+      <div class="pos">
+        <button v-for="k in perKategori" :key="k.nama" type="button" @click="detail = k.nama">
+          <span>{{ k.nama }}</span>
+          <strong>{{ singkat(k.nilai) }}</strong>
+          <small>Lihat rincian →</small>
+        </button>
+      </div>
+    </section>
+
     <div class="two wide">
       <section class="card">
         <h2>Tren bulanan <em>klik bulan untuk menyaring</em></h2>
@@ -143,12 +155,12 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
       </section>
     </div>
 
-    <MonthlyBreakdown :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" />
+    <MonthlyBreakdown :openable="!kat" :rows="baris" :series="tumpuk" :active="bln" @pick="pilihBulan" @open="n => (detail = n)" />
 
     <div class="two">
       <section class="card">
-        <h2>Biaya per kategori <em>klik untuk menyaring</em></h2>
-        <BarList :items="perKategori" :selected="kat" clickable @pick="pilihKategori" />
+        <h2>Biaya per kategori <em>klik untuk rincian</em></h2>
+        <BarList :items="perKategori" :selected="kat" clickable @pick="n => (detail = n)" />
       </section>
       <section class="card">
         <h2>Perjalanan dinas per unit</h2>
@@ -158,5 +170,6 @@ const pilihBulan = i => (bln.value = bln.value === i ? -1 : i)
     </div>
 
     <RincianTable :rows="rincian" :total="total" />
+    <DetailModal v-if="detail" :kategori="detail" :tahun="th" :bulan-aktif="bln" @close="detail = ''" />
   </main>
 </template>
